@@ -73,3 +73,38 @@
   window.addEventListener('scroll', update, { passive: true });
   update();
 })();
+
+/* ── Footer: tap-to-open link sections on phones ── */
+(function () {
+  var grid = document.querySelector('.ft-grid--6');
+  if (!grid || !window.matchMedia) return;
+  var mq = window.matchMedia('(max-width: 640px)');
+
+  function apply() {
+    grid.classList.toggle('ft-accordion', mq.matches);
+    grid.querySelectorAll('.ft-col-heading').forEach(function (heading, i) {
+      var col = heading.parentNode;
+      var list = col.querySelector('.ft-link-list');
+      var label = heading.textContent;
+      col.classList.remove('ft-open');
+      heading.textContent = label;
+      if (!mq.matches || !list) return;
+      list.id = list.id || 'ft-links-' + i;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ft-toggle';
+      btn.textContent = label;
+      btn.setAttribute('aria-expanded', 'false');
+      btn.setAttribute('aria-controls', list.id);
+      btn.addEventListener('click', function () {
+        btn.setAttribute('aria-expanded', String(col.classList.toggle('ft-open')));
+      });
+      heading.textContent = '';
+      heading.appendChild(btn);
+    });
+  }
+
+  apply();
+  if (mq.addEventListener) mq.addEventListener('change', apply);
+  else mq.addListener(apply);
+})();
